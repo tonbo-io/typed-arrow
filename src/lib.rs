@@ -100,6 +100,8 @@
 //! - `#[union(mode = "dense"|"sparse")]` — Union mode (default: dense)
 //! - `#[union(null_variant = "None")]` — Designate a null-carrier variant
 //! - `#[union(tags(A = 0, B = 1))]` — Set all variant tags at once
+//! - `#[union(view(derive(Debug, Clone)))]` — Forward derives to the generated `{Name}View` enum
+//!   (ignored when `views` is disabled)
 //!
 //! **Variant attributes:**
 //! - `#[union(tag = N)]` — Set type ID for this variant
