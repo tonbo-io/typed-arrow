@@ -92,7 +92,7 @@ typed-arrow-derive = { workspace = true, optional = true }
 [dev-dependencies]
 serde = { workspace = true }
 serde_json = "1.0.149"
-trybuild = "1.0"
+trybuild = "1.0.126"
 
 [profile.bench]
 lto = true
