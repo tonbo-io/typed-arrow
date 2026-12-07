@@ -106,3 +106,35 @@ fn union_variant_level_attrs_and_null_carrier() {
         .unwrap();
     assert_eq!(strs.value(0), "a");
 }
+
+#[derive(Union)]
+#[union(view(derive(Debug, Clone)))]
+enum W {
+    #[union(tag = 1, field = "count")]
+    Count(i32),
+    #[union(tag = 2, field = "label")]
+    Label(String),
+}
+
+#[test]
+fn union_view_derive_attr_accepted_with_and_without_views() {
+    let mut b = <W as ArrowBinding>::new_builder(3);
+    <W as ArrowBinding>::append_value(&mut b, &W::Count(7));
+    <W as ArrowBinding>::append_value(&mut b, &W::Label("ok".into()));
+    <W as ArrowBinding>::append_null(&mut b);
+    let arr: UnionArray = <W as ArrowBinding>::finish(b);
+
+    assert_eq!(arr.type_id(0), 1);
+    assert_eq!(arr.type_id(1), 2);
+    assert_eq!(arr.type_id(2), 1);
+    assert_eq!(arr.value_offset(0), 0);
+    assert_eq!(arr.value_offset(1), 0);
+    assert_eq!(arr.value_offset(2), 1);
+
+    let counts = arr.child(1).as_any().downcast_ref::<Int32Array>().unwrap();
+    assert_eq!(counts.value(0), 7);
+    assert!(counts.is_null(1));
+
+    let labels = arr.child(2).as_any().downcast_ref::<StringArray>().unwrap();
+    assert_eq!(labels.value(0), "ok");
+}

@@ -166,3 +166,8 @@ required-features = ["serde"]
 name = "trybuild"
 path = "tests/trybuild.rs"
 required-features = []
+
+[[test]]
+name = "union_of_records_views"
+path = "tests/union_of_records_views.rs"
+required-features = ["views"]

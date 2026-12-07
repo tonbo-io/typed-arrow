@@ -415,10 +415,19 @@ fn impl_union(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
         });
     }
 
+    let view_derive_attr = if cont_attrs.view_derives.is_empty() {
+        quote! {}
+    } else {
+        let derives = &cont_attrs.view_derives;
+        quote! { #[derive(#(#derives),*)] }
+    };
+
     let view_impl = if cfg!(feature = "views") {
         quote! {
-            // View enum for union types
-            #[derive(Debug, Clone)]
+            // View enum for union types. It derives no traits by default: a variant may hold the
+            // view of a `#[derive(Record)]` struct, a list or a map, and those views implement
+            // neither `Debug` nor `Clone`. Opt in via `#[union(view(derive(...)))]`.
+            #view_derive_attr
             pub enum #view_ident<'a> {
                 #(#view_variants,)*
             }
@@ -491,6 +500,7 @@ struct UnionContainerAttrs {
     mode: Option<String>,
     null_variant: Option<String>,
     tags: Vec<(String, i8)>,
+    view_derives: Vec<syn::Path>,
 }
 
 #[derive(Default, Debug)]
@@ -529,6 +539,21 @@ fn parse_union_container_attrs(
                             let tag = i8::try_from(n).expect("validated range");
                             out.tags.push((name, tag));
                         }
+                        Ok(())
+                    })?;
+                } else if meta.path.is_ident("view") {
+                    meta.parse_nested_meta(|inner| {
+                        if !inner.path.is_ident("derive") {
+                            return Err(syn::Error::new_spanned(
+                                &inner.path,
+                                "#[union(view(...))] supports only derive(...)",
+                            ));
+                        }
+                        let content;
+                        syn::parenthesized!(content in inner.input);
+                        let paths =
+                            content.parse_terminated(syn::Path::parse_mod_style, syn::Token![,])?;
+                        out.view_derives.extend(paths);
                         Ok(())
                     })?;
                 } else if meta.path.is_ident("fields") {
@@ -596,6 +621,12 @@ fn parse_union_variant_attrs(attrs: &[Attribute]) -> syn::Result<UnionVariantAtt
                     out.field = Some(s.value());
                 } else if meta.path.is_ident("null") {
                     out.is_null = true;
+                } else if meta.path.is_ident("view") {
+                    return Err(syn::Error::new_spanned(
+                        &meta.path,
+                        "#[union(view(...))] is a container attribute; place it on the enum, not \
+                         on a variant",
+                    ));
                 }
                 Ok(())
             })?;
@@ -735,4 +766,232 @@ fn resolve_union_config(
     let null_idx = null_idx.unwrap_or(0);
 
     Ok((tags_i8, field_names, null_idx))
+}
+
+#[cfg(test)]
+mod tests {
+    use syn::{Token, parse_quote, punctuated::Punctuated};
+
+    use super::*;
+
+    fn parse_container(attrs_src: &str) -> syn::Result<UnionContainerAttrs> {
+        let src = format!("{attrs_src}\nenum Value {{ A(i32), B(String) }}");
+        let input: DeriveInput = syn::parse_str(&src).expect("valid DeriveInput");
+        let Data::Enum(DataEnum { variants, .. }) = &input.data else {
+            unreachable!("test input is always an enum");
+        };
+        let var_names: Vec<String> = variants.iter().map(|v| v.ident.to_string()).collect();
+        parse_union_container_attrs(&input.attrs, &var_names)
+    }
+
+    fn parse_variant(variant_attrs_src: &str) -> syn::Result<UnionVariantAttrs> {
+        let src = format!("enum Value {{ {variant_attrs_src} A(i32), B(String) }}");
+        let input: DeriveInput = syn::parse_str(&src).expect("valid DeriveInput");
+        let Data::Enum(DataEnum { variants, .. }) = &input.data else {
+            unreachable!("test input is always an enum");
+        };
+        parse_union_variant_attrs(&variants[0].attrs)
+    }
+
+    fn find_view_enum(file: &syn::File) -> Option<&syn::ItemEnum> {
+        file.items.iter().find_map(|item| match item {
+            syn::Item::Enum(item_enum) if item_enum.ident == "ValueView" => Some(item_enum),
+            _ => None,
+        })
+    }
+
+    #[test]
+    fn container_view_derive_paths() {
+        let attrs = parse_container("#[union(view(derive(Debug, Clone)))]").unwrap();
+        let expected: Vec<syn::Path> = vec![parse_quote!(Debug), parse_quote!(Clone)];
+        assert_eq!(attrs.view_derives, expected);
+
+        let attrs = parse_container("#[union(view(derive(::core::fmt::Debug, serde::Serialize)))]")
+            .unwrap();
+        let expected: Vec<syn::Path> = vec![
+            parse_quote!(::core::fmt::Debug),
+            parse_quote!(serde::Serialize),
+        ];
+        assert_eq!(attrs.view_derives, expected);
+
+        let attrs = parse_container("#[union(view(derive(Debug,)))]").unwrap();
+        let expected: Vec<syn::Path> = vec![parse_quote!(Debug)];
+        assert_eq!(attrs.view_derives, expected);
+    }
+
+    #[test]
+    fn container_view_derive_empty() {
+        let attrs = parse_container("#[union(view(derive()))]").unwrap();
+        assert!(attrs.view_derives.is_empty());
+    }
+
+    #[test]
+    fn container_view_derive_accumulates() {
+        let expected: Vec<syn::Path> = vec![parse_quote!(Debug), parse_quote!(Clone)];
+
+        let attrs = parse_container("#[union(view(derive(Debug), derive(Clone)))]").unwrap();
+        assert_eq!(attrs.view_derives, expected);
+
+        let attrs = parse_container("#[union(view(derive(Debug)), view(derive(Clone)))]").unwrap();
+        assert_eq!(attrs.view_derives, expected);
+
+        let attrs = parse_container("#[union(view(derive(Debug)))]\n#[union(view(derive(Clone)))]")
+            .unwrap();
+        assert_eq!(attrs.view_derives, expected);
+    }
+
+    #[test]
+    fn container_view_derive_combined_with_other_attrs() {
+        let attrs = parse_container(
+            r#"#[union(
+                mode = "sparse",
+                tags(A = 1, B = 2),
+                null_variant = "A",
+                view(derive(Debug, Clone))
+            )]"#,
+        )
+        .unwrap();
+        assert_eq!(attrs.mode.as_deref(), Some("sparse"));
+        assert_eq!(attrs.tags, vec![("A".to_owned(), 1), ("B".to_owned(), 2)]);
+        assert_eq!(attrs.null_variant.as_deref(), Some("A"));
+        let expected: Vec<syn::Path> = vec![parse_quote!(Debug), parse_quote!(Clone)];
+        assert_eq!(attrs.view_derives, expected);
+    }
+
+    #[test]
+    fn container_view_rejects_unknown_keys() {
+        for attr in [
+            "#[union(view(derives(Debug)))]",
+            r#"#[union(view(foo = "bar"))]"#,
+        ] {
+            let err = parse_container(attr).expect_err("expected unknown key in view(..) to fail");
+            let msg = err.to_string();
+            assert!(
+                msg.contains("#[union(view(...))] supports only derive(...)"),
+                "unexpected error for `{attr}`: {msg}"
+            );
+        }
+    }
+
+    #[test]
+    fn container_view_rejects_malformed_forms() {
+        for attr in [
+            "#[union(view)]",
+            "#[union(view())]",
+            r#"#[union(view = "Debug")]"#,
+            "#[union(view(derive))]",
+            r#"#[union(view(derive = "Debug"))]"#,
+            r#"#[union(view(derive("Debug")))]"#,
+            "#[union(view(derive(Debug<T>)))]",
+        ] {
+            assert!(
+                parse_container(attr).is_err(),
+                "expected malformed attribute `{attr}` to fail"
+            );
+        }
+    }
+
+    #[test]
+    fn variant_rejects_view_attr() {
+        for attr in [
+            "#[union(view(derive(Debug)))]",
+            "#[union(view)]",
+            "#[union(tag = 1, view(derive(Debug)))]",
+        ] {
+            let err = parse_variant(attr).expect_err("expected variant view attr to fail");
+            let msg = err.to_string();
+            assert!(
+                msg.contains("container attribute") && msg.contains("variant"),
+                "unexpected error for `{attr}`: {msg}"
+            );
+        }
+    }
+
+    #[test]
+    fn impl_union_rejects_variant_view_attr() {
+        let input: DeriveInput = syn::parse_str(
+            "#[derive(Union)] enum Value { #[union(view(derive(Debug)))] A(i32), B(String) }",
+        )
+        .unwrap();
+        let err = impl_union(&input).expect_err("expected impl_union to reject variant view attr");
+        let msg = err.to_string();
+        assert!(
+            msg.contains("container attribute") && msg.contains("variant"),
+            "unexpected error: {msg}"
+        );
+    }
+
+    #[test]
+    fn codegen_no_view_attr() {
+        let input: DeriveInput = parse_quote! {
+            #[derive(Union)]
+            enum Value {
+                A(i32),
+                B(String),
+            }
+        };
+        let ts = impl_union(&input).expect("impl_union should succeed");
+        let file: syn::File = syn::parse2(ts).expect("generated code should parse as syn::File");
+        let view_enum = find_view_enum(&file);
+        if cfg!(feature = "views") {
+            let view_enum = view_enum.expect("ValueView enum should be emitted");
+            assert!(view_enum.attrs.is_empty());
+        } else {
+            assert!(view_enum.is_none());
+        }
+    }
+
+    #[test]
+    fn codegen_empty_view_derive() {
+        let input: DeriveInput = parse_quote! {
+            #[derive(Union)]
+            #[union(view(derive()))]
+            enum Value {
+                A(i32),
+                B(String),
+            }
+        };
+        let ts = impl_union(&input).expect("impl_union should succeed");
+        let file: syn::File = syn::parse2(ts).expect("generated code should parse as syn::File");
+        let view_enum = find_view_enum(&file);
+        if cfg!(feature = "views") {
+            let view_enum = view_enum.expect("ValueView enum should be emitted");
+            assert!(
+                view_enum.attrs.is_empty(),
+                "empty view(derive()) must not emit #[derive()]"
+            );
+        } else {
+            assert!(view_enum.is_none());
+        }
+    }
+
+    #[test]
+    fn codegen_view_derive_forwards_paths() {
+        let input: DeriveInput = parse_quote! {
+            #[derive(Union)]
+            #[union(view(derive(Debug, ::core::clone::Clone)))]
+            enum Value {
+                A(i32),
+                B(String),
+            }
+        };
+        let ts = impl_union(&input).expect("impl_union should succeed");
+        let file: syn::File = syn::parse2(ts).expect("generated code should parse as syn::File");
+        let view_enum = find_view_enum(&file);
+        if cfg!(feature = "views") {
+            let view_enum = view_enum.expect("ValueView enum should be emitted");
+            assert_eq!(view_enum.attrs.len(), 1);
+            let derive_attr = &view_enum.attrs[0];
+            assert!(derive_attr.path().is_ident("derive"));
+            let paths = derive_attr
+                .parse_args_with(Punctuated::<syn::Path, Token![,]>::parse_terminated)
+                .expect("derive attribute should parse as comma-separated paths");
+            let actual: Vec<syn::Path> = paths.into_iter().collect();
+            let expected: Vec<syn::Path> =
+                vec![parse_quote!(Debug), parse_quote!(::core::clone::Clone)];
+            assert_eq!(actual, expected);
+        } else {
+            assert!(view_enum.is_none());
+        }
+    }
 }
