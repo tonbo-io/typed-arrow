@@ -62,11 +62,11 @@ fn build_batch() -> Result<typed_arrow_dyn::arrow_array::RecordBatch, DynError> 
 }
 ```
 
-Select Arrow major version (default is `arrow-59`):
+Select Arrow major version (default is `arrow-60`):
 
 ```toml
 [dependencies]
-typed-arrow-dyn = { version = "0.x", default-features = false, features = ["arrow-56"] }
+typed-arrow-dyn = { version = "0.x", default-features = false, features = ["arrow-59"] }
 ```
 
 For ad hoc debugging you can still call `finish_into_batch()`, which will panic if Arrow rejects the arrays. Production code should stick with `try_finish_into_batch()` to get `DynError::Nullability` or `DynError::Builder` with context.
@@ -167,7 +167,7 @@ Violations bubble up as `DynError::Nullability` with `col`, `path`, and `index` 
 
 ## Supported Data Types
 
-The factory builds the following Arrow logical types (Arrow RS v55/v56/v57/v58/v59 via `arrow-55`/`arrow-56`/`arrow-57`/`arrow-58`/`arrow-59`):
+The factory builds the following Arrow logical types (Arrow RS v57/v58/v59/v60 via `arrow-57`/`arrow-58`/`arrow-59`/`arrow-60`):
 
 - Null, Boolean
 - Int8/16/32/64, UInt8/16/32/64, Float32/64

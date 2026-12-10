@@ -4,16 +4,14 @@
 //! This crate provides minimal runtime schema and builders abstractions that
 //! complement the compile-time APIs in `typed-arrow`.
 
-#[cfg(feature = "arrow-55")]
-pub use parquet_55 as parquet;
-#[cfg(feature = "arrow-56")]
-pub use parquet_56 as parquet;
 #[cfg(feature = "arrow-57")]
 pub use parquet_57 as parquet;
 #[cfg(feature = "arrow-58")]
 pub use parquet_58 as parquet;
 #[cfg(feature = "arrow-59")]
 pub use parquet_59 as parquet;
+#[cfg(feature = "arrow-60")]
+pub use parquet_60 as parquet;
 pub use typed_arrow::{arrow_array, arrow_buffer, arrow_data, arrow_schema};
 
 mod builders;
