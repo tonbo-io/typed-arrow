@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arrow: [57, 58, 59]
+        arrow: [57, 58, 59, 60]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

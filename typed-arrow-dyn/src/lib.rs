@@ -10,6 +10,8 @@ pub use parquet_57 as parquet;
 pub use parquet_58 as parquet;
 #[cfg(feature = "arrow-59")]
 pub use parquet_59 as parquet;
+#[cfg(feature = "arrow-60")]
+pub use parquet_60 as parquet;
 pub use typed_arrow::{arrow_array, arrow_buffer, arrow_data, arrow_schema};
 
 mod builders;

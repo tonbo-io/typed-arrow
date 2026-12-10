@@ -255,7 +255,7 @@ This is useful for:
 
 ## Arrow DataType Coverage
 
-Supported (arrow-rs v57/v58/v59 via `arrow-57`/`arrow-58`/`arrow-59` features):
+Supported (arrow-rs v57/v58/v59/v60 via `arrow-57`/`arrow-58`/`arrow-59`/`arrow-60` features):
 
 - Primitives: Int8/16/32/64, UInt8/16/32/64, Float16/32/64, Boolean
 - Strings/Binary: Utf8, LargeUtf8, Binary, LargeBinary, FixedSizeBinary (via `[u8; N]`)

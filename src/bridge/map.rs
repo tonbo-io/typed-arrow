@@ -2,10 +2,20 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
-use arrow_array::{MapArray, builder::MapBuilder};
+use arrow_array::{
+    MapArray,
+    builder::{MapBuilder, MapFieldNames},
+};
 use arrow_schema::{DataType, Field};
 
 use super::ArrowBinding;
+
+/// Name of the entries struct field in every map column.
+const MAP_ENTRIES_NAME: &str = "entries";
+/// Name of the key field inside the entries struct.
+const MAP_KEYS_NAME: &str = "keys";
+/// Name of the value field inside the entries struct.
+const MAP_VALUES_NAME: &str = "values";
 
 /// Wrapper denoting an Arrow `MapArray` column with entries `(K, V)`.
 ///
@@ -88,16 +98,22 @@ where
     type Builder = MapBuilder<<K as ArrowBinding>::Builder, <V as ArrowBinding>::Builder>;
     type Array = MapArray;
     fn data_type() -> DataType {
-        let key_f = Field::new("keys", <K as ArrowBinding>::data_type(), false);
-        // MapBuilder names children `keys` and `values`; value field is nullable
-        let val_f = Field::new("values", <V as ArrowBinding>::data_type(), true);
+        let key_f = Field::new(MAP_KEYS_NAME, <K as ArrowBinding>::data_type(), false);
+        // Value field is nullable
+        let val_f = Field::new(MAP_VALUES_NAME, <V as ArrowBinding>::data_type(), true);
         let entries = DataType::Struct(vec![Arc::new(key_f), Arc::new(val_f)].into());
-        DataType::Map(Field::new("entries", entries, false).into(), SORTED)
+        DataType::Map(Field::new(MAP_ENTRIES_NAME, entries, false).into(), SORTED)
     }
     fn new_builder(_capacity: usize) -> Self::Builder {
         let kb = <K as ArrowBinding>::new_builder(0);
         let vb = <V as ArrowBinding>::new_builder(0);
-        MapBuilder::new(None, kb, vb)
+        // Name the children explicitly: Arrow 60 changed the builder defaults to `key`/`value`.
+        let names = MapFieldNames {
+            entry: MAP_ENTRIES_NAME.to_string(),
+            key: MAP_KEYS_NAME.to_string(),
+            value: MAP_VALUES_NAME.to_string(),
+        };
+        MapBuilder::new(Some(names), kb, vb)
     }
     fn append_value(b: &mut Self::Builder, v: &Self) {
         for (k, val) in &v.0 {
@@ -125,15 +141,21 @@ where
     type Builder = MapBuilder<<K as ArrowBinding>::Builder, <V as ArrowBinding>::Builder>;
     type Array = MapArray;
     fn data_type() -> DataType {
-        let key_f = Field::new("keys", <K as ArrowBinding>::data_type(), false);
-        let val_f = Field::new("values", <V as ArrowBinding>::data_type(), true);
+        let key_f = Field::new(MAP_KEYS_NAME, <K as ArrowBinding>::data_type(), false);
+        let val_f = Field::new(MAP_VALUES_NAME, <V as ArrowBinding>::data_type(), true);
         let entries = DataType::Struct(vec![Arc::new(key_f), Arc::new(val_f)].into());
-        DataType::Map(Field::new("entries", entries, false).into(), SORTED)
+        DataType::Map(Field::new(MAP_ENTRIES_NAME, entries, false).into(), SORTED)
     }
     fn new_builder(_capacity: usize) -> Self::Builder {
         let kb = <K as ArrowBinding>::new_builder(0);
         let vb = <V as ArrowBinding>::new_builder(0);
-        MapBuilder::new(None, kb, vb)
+        // Name the children explicitly: Arrow 60 changed the builder defaults to `key`/`value`.
+        let names = MapFieldNames {
+            entry: MAP_ENTRIES_NAME.to_string(),
+            key: MAP_KEYS_NAME.to_string(),
+            value: MAP_VALUES_NAME.to_string(),
+        };
+        MapBuilder::new(Some(names), kb, vb)
     }
     fn append_value(b: &mut Self::Builder, v: &Self) {
         for (k, val_opt) in &v.0 {
@@ -216,15 +238,21 @@ where
     type Builder = MapBuilder<<K as ArrowBinding>::Builder, <V as ArrowBinding>::Builder>;
     type Array = MapArray;
     fn data_type() -> DataType {
-        let key_f = Field::new("keys", <K as ArrowBinding>::data_type(), false);
-        let val_f = Field::new("values", <V as ArrowBinding>::data_type(), true);
+        let key_f = Field::new(MAP_KEYS_NAME, <K as ArrowBinding>::data_type(), false);
+        let val_f = Field::new(MAP_VALUES_NAME, <V as ArrowBinding>::data_type(), true);
         let entries = DataType::Struct(vec![Arc::new(key_f), Arc::new(val_f)].into());
-        DataType::Map(Field::new("entries", entries, false).into(), true)
+        DataType::Map(Field::new(MAP_ENTRIES_NAME, entries, false).into(), true)
     }
     fn new_builder(_capacity: usize) -> Self::Builder {
         let kb = <K as ArrowBinding>::new_builder(0);
         let vb = <V as ArrowBinding>::new_builder(0);
-        MapBuilder::new(None, kb, vb)
+        // Name the children explicitly: Arrow 60 changed the builder defaults to `key`/`value`.
+        let names = MapFieldNames {
+            entry: MAP_ENTRIES_NAME.to_string(),
+            key: MAP_KEYS_NAME.to_string(),
+            value: MAP_VALUES_NAME.to_string(),
+        };
+        MapBuilder::new(Some(names), kb, vb)
     }
     fn append_value(b: &mut Self::Builder, v: &Self) {
         for (k, val) in &v.0 {
@@ -275,15 +303,21 @@ where
     type Builder = MapBuilder<<K as ArrowBinding>::Builder, <V as ArrowBinding>::Builder>;
     type Array = MapArray;
     fn data_type() -> DataType {
-        let key_f = Field::new("keys", <K as ArrowBinding>::data_type(), false);
-        let val_f = Field::new("values", <V as ArrowBinding>::data_type(), true);
+        let key_f = Field::new(MAP_KEYS_NAME, <K as ArrowBinding>::data_type(), false);
+        let val_f = Field::new(MAP_VALUES_NAME, <V as ArrowBinding>::data_type(), true);
         let entries = DataType::Struct(vec![Arc::new(key_f), Arc::new(val_f)].into());
-        DataType::Map(Field::new("entries", entries, false).into(), true)
+        DataType::Map(Field::new(MAP_ENTRIES_NAME, entries, false).into(), true)
     }
     fn new_builder(_capacity: usize) -> Self::Builder {
         let kb = <K as ArrowBinding>::new_builder(0);
         let vb = <V as ArrowBinding>::new_builder(0);
-        MapBuilder::new(None, kb, vb)
+        // Name the children explicitly: Arrow 60 changed the builder defaults to `key`/`value`.
+        let names = MapFieldNames {
+            entry: MAP_ENTRIES_NAME.to_string(),
+            key: MAP_KEYS_NAME.to_string(),
+            value: MAP_VALUES_NAME.to_string(),
+        };
+        MapBuilder::new(Some(names), kb, vb)
     }
     fn append_value(b: &mut Self::Builder, v: &Self) {
         for (k, val_opt) in &v.0 {

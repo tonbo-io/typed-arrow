@@ -43,7 +43,13 @@ arrow-59 = [
     "dep:arrow-data-59",
     "dep:arrow-schema-59",
 ]
-default = ["arrow-59", "derive", "views"]
+arrow-60 = [
+    "dep:arrow-array-60",
+    "dep:arrow-buffer-60",
+    "dep:arrow-data-60",
+    "dep:arrow-schema-60",
+]
+default = ["arrow-60", "derive", "views"]
 derive = ["dep:typed-arrow-derive"]
 ext-hooks = ["derive", "typed-arrow-derive/ext-hooks"]
 jiff = ["dep:jiff"]
@@ -54,15 +60,19 @@ serde = ["dep:serde"]
 arrow-array-57 = { package = "arrow-array", version = "57", optional = true }
 arrow-array-58 = { package = "arrow-array", version = "58", optional = true }
 arrow-array-59 = { package = "arrow-array", version = "59", optional = true }
+arrow-array-60 = { package = "arrow-array", version = "60", optional = true }
 arrow-buffer-57 = { package = "arrow-buffer", version = "57", optional = true }
 arrow-buffer-58 = { package = "arrow-buffer", version = "58", optional = true }
 arrow-buffer-59 = { package = "arrow-buffer", version = "59", optional = true }
+arrow-buffer-60 = { package = "arrow-buffer", version = "60", optional = true }
 arrow-data-57 = { package = "arrow-data", version = "57", optional = true }
 arrow-data-58 = { package = "arrow-data", version = "58", optional = true }
 arrow-data-59 = { package = "arrow-data", version = "59", optional = true }
+arrow-data-60 = { package = "arrow-data", version = "60", optional = true }
 arrow-schema-57 = { package = "arrow-schema", version = "57", optional = true }
 arrow-schema-58 = { package = "arrow-schema", version = "58", optional = true }
 arrow-schema-59 = { package = "arrow-schema", version = "59", optional = true }
+arrow-schema-60 = { package = "arrow-schema", version = "60", optional = true }
 half = { workspace = true }
 jiff = { version = "0.2", optional = true }
 serde = { workspace = true, optional = true }

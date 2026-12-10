@@ -7,15 +7,16 @@ repository = { workspace = true }
 publish = false
 
 [features]
-default = ["arrow-59"]
+default = ["arrow-60"]
 arrow-57 = ["typed-arrow/arrow-57", "typed-arrow-dyn/arrow-57", "serde_arrow/arrow-57"]
 arrow-58 = ["typed-arrow/arrow-58", "typed-arrow-dyn/arrow-58", "serde_arrow/arrow-58"]
 arrow-59 = ["typed-arrow/arrow-59", "typed-arrow-dyn/arrow-59", "serde_arrow/arrow-59"]
+arrow-60 = ["typed-arrow/arrow-60", "typed-arrow-dyn/arrow-60", "serde_arrow/arrow-60"]
 
 [dependencies]
 criterion = "0.5"
 serde = { workspace = true }
-serde_arrow = { version = "0.14.2", default-features = false }
+serde_arrow = { version = "0.15", default-features = false }
 typed-arrow = { workspace = true, default-features = false, features = ["derive", "views"] }
 typed-arrow-dyn = { workspace = true, default-features = false }
 

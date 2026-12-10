@@ -48,7 +48,8 @@
 //! | `ext-hooks` | | Extensibility hooks for custom derive behavior |
 //! | `arrow-57` | | Use Arrow 57.x crates |
 //! | `arrow-58` | | Use Arrow 58.x crates |
-//! | `arrow-59` | ✓ | Use Arrow 59.x crates |
+//! | `arrow-59` | | Use Arrow 59.x crates |
+//! | `arrow-60` | ✓ | Use Arrow 60.x crates |
 //!
 //! Exactly one Arrow feature must be enabled.
 //!
@@ -235,51 +236,72 @@ const _: () = assert!(
     cfg!(feature = "arrow-57") as u8
         + cfg!(feature = "arrow-58") as u8
         + cfg!(feature = "arrow-59") as u8
+        + cfg!(feature = "arrow-60") as u8
         == 1,
-    "Select exactly one Arrow feature: arrow-57, arrow-58, or arrow-59."
+    "Select exactly one Arrow feature: arrow-57, arrow-58, arrow-59, or arrow-60."
 );
 
 // Select aliases deterministically so invalid combinations report the assertion
 // above instead of duplicate crate names.
 #[cfg(all(
     feature = "arrow-57",
-    not(any(feature = "arrow-58", feature = "arrow-59"))
+    not(any(feature = "arrow-58", feature = "arrow-59", feature = "arrow-60"))
 ))]
 pub extern crate arrow_array_57 as arrow_array;
-#[cfg(all(feature = "arrow-58", not(any(feature = "arrow-59"))))]
+#[cfg(all(
+    feature = "arrow-58",
+    not(any(feature = "arrow-59", feature = "arrow-60"))
+))]
 pub extern crate arrow_array_58 as arrow_array;
-#[cfg(feature = "arrow-59")]
+#[cfg(all(feature = "arrow-59", not(any(feature = "arrow-60"))))]
 pub extern crate arrow_array_59 as arrow_array;
+#[cfg(feature = "arrow-60")]
+pub extern crate arrow_array_60 as arrow_array;
 
 #[cfg(all(
     feature = "arrow-57",
-    not(any(feature = "arrow-58", feature = "arrow-59"))
+    not(any(feature = "arrow-58", feature = "arrow-59", feature = "arrow-60"))
 ))]
 pub extern crate arrow_buffer_57 as arrow_buffer;
-#[cfg(all(feature = "arrow-58", not(any(feature = "arrow-59"))))]
+#[cfg(all(
+    feature = "arrow-58",
+    not(any(feature = "arrow-59", feature = "arrow-60"))
+))]
 pub extern crate arrow_buffer_58 as arrow_buffer;
-#[cfg(feature = "arrow-59")]
+#[cfg(all(feature = "arrow-59", not(any(feature = "arrow-60"))))]
 pub extern crate arrow_buffer_59 as arrow_buffer;
+#[cfg(feature = "arrow-60")]
+pub extern crate arrow_buffer_60 as arrow_buffer;
 
 #[cfg(all(
     feature = "arrow-57",
-    not(any(feature = "arrow-58", feature = "arrow-59"))
+    not(any(feature = "arrow-58", feature = "arrow-59", feature = "arrow-60"))
 ))]
 pub extern crate arrow_data_57 as arrow_data;
-#[cfg(all(feature = "arrow-58", not(any(feature = "arrow-59"))))]
+#[cfg(all(
+    feature = "arrow-58",
+    not(any(feature = "arrow-59", feature = "arrow-60"))
+))]
 pub extern crate arrow_data_58 as arrow_data;
-#[cfg(feature = "arrow-59")]
+#[cfg(all(feature = "arrow-59", not(any(feature = "arrow-60"))))]
 pub extern crate arrow_data_59 as arrow_data;
+#[cfg(feature = "arrow-60")]
+pub extern crate arrow_data_60 as arrow_data;
 
 #[cfg(all(
     feature = "arrow-57",
-    not(any(feature = "arrow-58", feature = "arrow-59"))
+    not(any(feature = "arrow-58", feature = "arrow-59", feature = "arrow-60"))
 ))]
 pub extern crate arrow_schema_57 as arrow_schema;
-#[cfg(all(feature = "arrow-58", not(any(feature = "arrow-59"))))]
+#[cfg(all(
+    feature = "arrow-58",
+    not(any(feature = "arrow-59", feature = "arrow-60"))
+))]
 pub extern crate arrow_schema_58 as arrow_schema;
-#[cfg(feature = "arrow-59")]
+#[cfg(all(feature = "arrow-59", not(any(feature = "arrow-60"))))]
 pub extern crate arrow_schema_59 as arrow_schema;
+#[cfg(feature = "arrow-60")]
+pub extern crate arrow_schema_60 as arrow_schema;
 
 pub mod bridge;
 pub mod error;
@@ -371,17 +393,18 @@ impl AsViewsIterator for arrow_array::RecordBatch {
     }
 }
 
-// Gate generated trait methods using this crate's Arrow selection, not downstream features.
+// Gate generated trait methods (added in Arrow 59) using this crate's Arrow selection, not
+// downstream features.
 #[doc(hidden)]
 #[macro_export]
-#[cfg(feature = "arrow-59")]
+#[cfg(any(feature = "arrow-59", feature = "arrow-60"))]
 macro_rules! __arrow59_only {
     ($($item:tt)*) => { $($item)* };
 }
 
 #[doc(hidden)]
 #[macro_export]
-#[cfg(not(feature = "arrow-59"))]
+#[cfg(any(feature = "arrow-57", feature = "arrow-58"))]
 macro_rules! __arrow59_only {
     ($($item:tt)*) => {};
 }
