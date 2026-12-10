@@ -4,10 +4,6 @@
 //! This crate provides minimal runtime schema and builders abstractions that
 //! complement the compile-time APIs in `typed-arrow`.
 
-#[cfg(feature = "arrow-55")]
-pub use parquet_55 as parquet;
-#[cfg(feature = "arrow-56")]
-pub use parquet_56 as parquet;
 #[cfg(feature = "arrow-57")]
 pub use parquet_57 as parquet;
 #[cfg(feature = "arrow-58")]

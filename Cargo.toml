@@ -25,18 +25,6 @@ resolver = "2"
 version = { workspace = true }
 
 [features]
-arrow-55 = [
-    "dep:arrow-array-55",
-    "dep:arrow-buffer-55",
-    "dep:arrow-data-55",
-    "dep:arrow-schema-55",
-]
-arrow-56 = [
-    "dep:arrow-array-56",
-    "dep:arrow-buffer-56",
-    "dep:arrow-data-56",
-    "dep:arrow-schema-56",
-]
 arrow-57 = [
     "dep:arrow-array-57",
     "dep:arrow-buffer-57",
@@ -63,23 +51,15 @@ views = ["derive", "typed-arrow-derive/views"]
 serde = ["dep:serde"]
 
 [dependencies]
-arrow-array-55 = { package = "arrow-array", version = "55", optional = true }
-arrow-array-56 = { package = "arrow-array", version = "56", optional = true }
 arrow-array-57 = { package = "arrow-array", version = "57", optional = true }
 arrow-array-58 = { package = "arrow-array", version = "58", optional = true }
 arrow-array-59 = { package = "arrow-array", version = "59", optional = true }
-arrow-buffer-55 = { package = "arrow-buffer", version = "55", optional = true }
-arrow-buffer-56 = { package = "arrow-buffer", version = "56", optional = true }
 arrow-buffer-57 = { package = "arrow-buffer", version = "57", optional = true }
 arrow-buffer-58 = { package = "arrow-buffer", version = "58", optional = true }
 arrow-buffer-59 = { package = "arrow-buffer", version = "59", optional = true }
-arrow-data-55 = { package = "arrow-data", version = "55", optional = true }
-arrow-data-56 = { package = "arrow-data", version = "56", optional = true }
 arrow-data-57 = { package = "arrow-data", version = "57", optional = true }
 arrow-data-58 = { package = "arrow-data", version = "58", optional = true }
 arrow-data-59 = { package = "arrow-data", version = "59", optional = true }
-arrow-schema-55 = { package = "arrow-schema", version = "55", optional = true }
-arrow-schema-56 = { package = "arrow-schema", version = "56", optional = true }
 arrow-schema-57 = { package = "arrow-schema", version = "57", optional = true }
 arrow-schema-58 = { package = "arrow-schema", version = "58", optional = true }
 arrow-schema-59 = { package = "arrow-schema", version = "59", optional = true }

@@ -74,21 +74,8 @@ typed-arrow = { version = "0.x" }
 # Enable zero-copy views for reading RecordBatch data
 typed-arrow = { version = "0.x", features = ["views"] }
 
-# Choose Arrow major version (default is arrow-59)
-typed-arrow = { version = "0.x", default-features = false, features = ["arrow-56", "derive", "views"] }
-```
-
-### Migrating to 0.8
-
-The default Arrow version changed from 58 to 59. This is a breaking change:
-Arrow types from different major versions are not interchangeable. Upgrade direct
-Arrow dependencies to 59 and use `typed-arrow-dyn` 0.0.9 alongside `typed-arrow` 0.8.
-
-To keep Arrow 58, disable defaults on both crates and select the same version:
-
-```toml
-typed-arrow = { version = "0.8", default-features = false, features = ["arrow-58", "derive", "views"] }
-typed-arrow-dyn = { version = "0.0.9", default-features = false, features = ["arrow-58"] }
+# Choose Arrow major version (e.g., arrow-60 for v60 support)
+typed-arrow = { version = "0.x", default-features = false, features = ["arrow-60", "derive", "views"] }
 ```
 
 When working in this repository/workspace:
@@ -99,6 +86,27 @@ typed-arrow = { path = "." }
 
 # With views feature
 typed-arrow = { path = ".", features = ["views"] }
+```
+
+## Supported Arrow Versions Policy
+
+This project supports the **latest 4 arrow-rs major versions**.
+
+- When support for a new major is added, the majors that fall outside that range
+  are dropped in the same release.
+- Dropping a major is a breaking change, so that release bumps the minor version
+  (`0.x` → `0.x+1`). The release notes list the dropped majors.
+
+Each supported major has its own feature, such as `arrow-60`, so a downstream
+crate is not forced onto one Arrow version. The [feature list on docs.rs](https://docs.rs/crate/typed-arrow/latest/features)
+shows the majors a given release supports. The newest major is the default, and
+Arrow types from different majors are not interchangeable. To stay on an older
+supported major, disable default features on both crates and select the same
+feature:
+
+```toml
+typed-arrow = { version = "0.x", default-features = false, features = ["arrow-60", "derive", "views"] }
+typed-arrow-dyn = { version = "0.x", default-features = false, features = ["arrow-60"] }
 ```
 
 ## Examples
@@ -131,8 +139,8 @@ cargo run --example 08_record_batch
 - Enable the repo hook: `git config core.hooksPath .githooks`
 - Pre-commit runs the Arrow version test matrix:
   - `cargo test -q`
-  - `cargo test -q -p typed-arrow --no-default-features --features arrow-56,derive,views`
-  - `cargo test -q -p typed-arrow-dyn --no-default-features --features arrow-55`
+  - `cargo test -q -p typed-arrow --no-default-features --features arrow-58,derive,views`
+  - `cargo test -q -p typed-arrow-dyn --no-default-features --features arrow-57`
 
 ## Core Concepts
 
@@ -247,7 +255,7 @@ This is useful for:
 
 ## Arrow DataType Coverage
 
-Supported (arrow-rs v55/v56/v57/v58/v59 via `arrow-55`/`arrow-56`/`arrow-57`/`arrow-58`/`arrow-59` features):
+Supported (arrow-rs v57/v58/v59 via `arrow-57`/`arrow-58`/`arrow-59` features):
 
 - Primitives: Int8/16/32/64, UInt8/16/32/64, Float16/32/64, Boolean
 - Strings/Binary: Utf8, LargeUtf8, Binary, LargeBinary, FixedSizeBinary (via `[u8; N]`)
