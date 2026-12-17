@@ -1,4 +1,4 @@
-#![cfg(feature = "arrow-59")]
+#![cfg(any(feature = "arrow-59", feature = "arrow-60"))]
 
 use typed_arrow::{
     Dictionary, Union,

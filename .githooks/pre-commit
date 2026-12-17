@@ -42,8 +42,8 @@ run_step() {
 
 run_step "$FMT_CHECK_CMD"
 run_step "cargo test -q"
-run_step "cargo test -q -p typed-arrow --no-default-features --features arrow-56,derive,views"
-run_step "cargo test -q -p typed-arrow-dyn --no-default-features --features arrow-55"
+run_step "cargo test -q -p typed-arrow --no-default-features --features arrow-58,derive,views"
+run_step "cargo test -q -p typed-arrow-dyn --no-default-features --features arrow-57"
 
 exit 0
 
